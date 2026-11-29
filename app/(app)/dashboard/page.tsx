@@ -10,6 +10,7 @@ import { displayName, requireAuth } from "@/lib/auth/roles";
 import { iaName } from "@/lib/deca/placeholder";
 import { getMaxScore, getTotalScore } from "@/lib/roleplay/types";
 import type { PiHeatmapCell } from "@/lib/platform/types";
+import { CHAPTER_TIME_ZONE, chapterDayKey, chapterParts } from "@/lib/time-zone";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -39,21 +40,22 @@ function streakFrom(dates: string[]) {
     dates
       .map((value) => {
         const date = new Date(value);
-        return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+        return Number.isNaN(date.getTime()) ? null : chapterDayKey(date);
       })
       .filter((value): value is string => Boolean(value)),
   );
   if (days.size === 0) return 0;
-  const cursor = new Date();
+  const today = chapterParts(new Date());
+  const cursor = new Date(Date.UTC(today.year, today.month - 1, today.day));
   const iso = (date: Date) => date.toISOString().slice(0, 10);
   if (!days.has(iso(cursor))) {
-    cursor.setDate(cursor.getDate() - 1);
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
     if (!days.has(iso(cursor))) return 0;
   }
   let streak = 0;
   while (days.has(iso(cursor))) {
     streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
   }
   return streak;
 }
@@ -113,7 +115,7 @@ export default async function DashboardPage() {
     .map((session) => ({
       label: new Date(session.completed_at ?? session.started_at).toLocaleDateString(
         "en-US",
-        { month: "short", day: "numeric" },
+        { month: "short", day: "numeric", timeZone: CHAPTER_TIME_ZONE },
       ).toUpperCase(),
       score: session.total_questions
         ? Math.round(((session.score ?? 0) / session.total_questions) * 100)

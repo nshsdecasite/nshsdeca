@@ -3,6 +3,7 @@ import { DecaButton } from "@/components/deca/button";
 import { JudgeQuestions } from "@/components/deca/judge-questions";
 import { PracticeReviewActions } from "@/components/deca/practice-review-actions";
 import { ScenarioCase } from "@/components/deca/scenario-case";
+import { CHAPTER_TIME_ZONE } from "@/lib/time-zone";
 import { LEVEL_LABELS, type ScenarioDetail } from "@/lib/roleplay/scenario-types";
 import { getTotalScore } from "@/lib/roleplay/types";
 import type { Submission } from "@/lib/roleplay/types";
@@ -150,6 +151,7 @@ export function ScenarioDetailScreen({
                           {new Date(item.submitted_at).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
+                            timeZone: CHAPTER_TIME_ZONE,
                           })}
                           {item.status === "reviewed" ? " · graded" : ""}
                         </p>

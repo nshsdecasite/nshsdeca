@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SubmissionStatusBadge } from "@/components/roleplay/SubmissionStatusBadge";
 import { submissionScenarioTitle } from "@/lib/roleplay/scenario-display";
+import { CHAPTER_TIME_ZONE } from "@/lib/time-zone";
 import {
   getMaxScore,
   getTotalScore,
@@ -47,7 +48,9 @@ export function StudentHistoryList({
                   <p className="text-sm text-muted-foreground">
                     {submission.event_name ?? "Roleplay"} · Attempt #
                     {submission.attempt_number} ·{" "}
-                    {new Date(submission.submitted_at).toLocaleDateString()}
+                    {new Date(submission.submitted_at).toLocaleDateString("en-US", {
+                      timeZone: CHAPTER_TIME_ZONE,
+                    })}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">

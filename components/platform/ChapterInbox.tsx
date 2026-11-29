@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { CHAPTER_TIME_ZONE, chapterDayKey, chapterParts } from "@/lib/time-zone";
 import { PenLine, Trash2, Users } from "lucide-react";
 import {
   createAnnouncement,
@@ -58,17 +59,18 @@ function formatWhen(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   const now = new Date();
-  const sameDay =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate();
-  if (sameDay) {
-    return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  if (chapterDayKey(date) === chapterDayKey(now)) {
+    return date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: CHAPTER_TIME_ZONE,
+    });
   }
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
-    year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+    year: chapterParts(date).year !== chapterParts(now).year ? "numeric" : undefined,
+    timeZone: CHAPTER_TIME_ZONE,
   });
 }
 

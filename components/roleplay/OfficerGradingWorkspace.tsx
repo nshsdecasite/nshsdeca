@@ -12,6 +12,7 @@ import { DecaButton } from "@/components/deca/button";
 import { ScrubRail } from "@/components/deca/rail";
 import VideoPlayer, { DriveDurationInput } from "@/components/roleplay/VideoPlayer";
 import { monoTime } from "@/lib/deca/format";
+import { CHAPTER_TIME_ZONE } from "@/lib/time-zone";
 import {
   clampScore,
   createEmptyRubric,
@@ -800,5 +801,9 @@ function ScoreSlider({
 function formatSubmitted(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    timeZone: CHAPTER_TIME_ZONE,
+  });
 }

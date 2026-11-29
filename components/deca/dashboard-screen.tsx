@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { DecaButton } from "@/components/deca/button";
 import { Rail } from "@/components/deca/rail";
 import { accuracyTone, NEXT_CONFERENCE } from "@/lib/deca/placeholder";
+import { CHAPTER_TIME_ZONE, chapterParts } from "@/lib/time-zone";
 import { weeksUntil } from "@/lib/deca/format";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ export type DashboardWaiting = {
 };
 
 function timeGreeting() {
-  const hour = new Date().getHours();
+  const hour = chapterParts(new Date()).hour;
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";
@@ -38,6 +39,7 @@ function timeGreeting() {
 
 function todayLabel() {
   return new Date().toLocaleDateString("en-US", {
+    timeZone: CHAPTER_TIME_ZONE,
     weekday: "long",
     month: "long",
     day: "numeric",

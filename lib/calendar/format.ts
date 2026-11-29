@@ -1,21 +1,29 @@
 import type { ChapterEvent } from "@/lib/platform/types";
+import { CHAPTER_TIME_ZONE, chapterDayKey, chapterParts } from "@/lib/time-zone";
 
 const dateFmt: Intl.DateTimeFormatOptions = {
   weekday: "short",
   month: "short",
   day: "numeric",
+  timeZone: CHAPTER_TIME_ZONE,
 };
 
 const timeFmt: Intl.DateTimeFormatOptions = {
   hour: "numeric",
   minute: "2-digit",
+  timeZone: CHAPTER_TIME_ZONE,
+};
+
+const monthFmt: Intl.DateTimeFormatOptions = {
+  month: "short",
+  timeZone: CHAPTER_TIME_ZONE,
 };
 
 export function eventMonthDay(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  const month = date.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
-  const day = String(date.getDate()).padStart(2, "0");
+  const month = date.toLocaleDateString("en-US", monthFmt).toUpperCase();
+  const day = String(chapterParts(date).day).padStart(2, "0");
   return `${month} ${day}`;
 }
 
@@ -41,7 +49,7 @@ export function eventWhen(event: ChapterEvent) {
     return `${datePart} · ${startTime}`;
   }
 
-  const sameDay = start.toDateString() === end.toDateString();
+  const sameDay = chapterDayKey(start) === chapterDayKey(end);
   const endTime = end.toLocaleTimeString("en-US", timeFmt);
   if (sameDay) {
     return `${datePart} · ${startTime}–${endTime}`;
@@ -58,33 +66,37 @@ export function isUpcomingEvent(event: ChapterEvent, now = Date.now()) {
 export function eventDateRangeLabel(event: ChapterEvent) {
   const start = new Date(event.starts_at);
   if (Number.isNaN(start.getTime())) return "";
-  const month = start.toLocaleDateString("en-US", { month: "short" });
-  const startDay = start.getDate();
+  const month = start.toLocaleDateString("en-US", monthFmt);
+  const startParts = chapterParts(start);
+  const startDay = startParts.day;
   if (!event.ends_at) return `${month} ${startDay}`;
 
   const end = new Date(event.ends_at);
-  if (Number.isNaN(end.getTime()) || start.toDateString() === end.toDateString()) {
+  if (Number.isNaN(end.getTime()) || chapterDayKey(start) === chapterDayKey(end)) {
     return `${month} ${startDay}`;
   }
-  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-    return `${month} ${startDay}–${end.getDate()}`;
+  const endParts = chapterParts(end);
+  if (startParts.month === endParts.month && startParts.year === endParts.year) {
+    return `${month} ${startDay}–${endParts.day}`;
   }
-  return `${month} ${startDay} – ${end.toLocaleDateString("en-US", { month: "short" })} ${end.getDate()}`;
+  return `${month} ${startDay} – ${end.toLocaleDateString("en-US", monthFmt)} ${endParts.day}`;
 }
 
 export function eventWeekdayRangeLabel(event: ChapterEvent) {
   const start = new Date(event.starts_at);
   if (Number.isNaN(start.getTime())) return "";
+  const weekday = (date: Date, style: "long" | "short") =>
+    date
+      .toLocaleDateString("en-US", { weekday: style, timeZone: CHAPTER_TIME_ZONE })
+      .toUpperCase();
   if (!event.ends_at) {
-    return start.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
+    return weekday(start, "long");
   }
   const end = new Date(event.ends_at);
-  if (Number.isNaN(end.getTime()) || start.toDateString() === end.toDateString()) {
-    return start.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
+  if (Number.isNaN(end.getTime()) || chapterDayKey(start) === chapterDayKey(end)) {
+    return weekday(start, "long");
   }
-  const startDay = start.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
-  const endDay = end.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
-  return `${startDay}–${endDay}`;
+  return `${weekday(start, "short")}–${weekday(end, "short")}`;
 }
 
 export function eventBadge(event: ChapterEvent) {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
+import { CHAPTER_TIME_ZONE } from "@/lib/time-zone";
 import { setMemberPassword, updateMemberAccount } from "@/app/admin/actions";
 import { DecaButton } from "@/components/deca/button";
 import { SelectMenu } from "@/components/ui/select-menu";
@@ -48,6 +49,7 @@ function text(value: unknown) {
         year: "numeric",
         hour: "numeric",
         minute: "2-digit",
+        timeZone: CHAPTER_TIME_ZONE,
       });
     }
   }

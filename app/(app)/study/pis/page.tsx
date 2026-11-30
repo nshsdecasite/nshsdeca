@@ -24,6 +24,7 @@ type PisPageProps = {
     ia?: string;
     event?: string;
     tier?: string;
+    tests?: string;
     all?: string;
     page?: string;
   }>;
@@ -36,6 +37,7 @@ function queryString(params: {
   ia?: string;
   event?: string;
   tier?: string;
+  tests?: string;
   page?: number;
 }) {
   return new URLSearchParams({
@@ -43,6 +45,7 @@ function queryString(params: {
     ...(params.ia ? { ia: params.ia } : {}),
     ...(params.event ? { event: params.event } : {}),
     ...(params.tier ? { tier: params.tier } : {}),
+    ...(params.tests ? { tests: params.tests } : {}),
     ...(params.page && params.page > 1 ? { page: String(params.page) } : {}),
   }).toString();
 }
@@ -61,7 +64,8 @@ export default async function PisPage({ searchParams }: PisPageProps) {
     params.event !== undefined ||
     Boolean(params.ia?.trim()) ||
     Boolean(params.search?.trim()) ||
-    Boolean(params.tier?.trim());
+    Boolean(params.tier?.trim()) ||
+    params.tests === "mine";
 
   let eventCode = params.event?.trim() || undefined;
   if (!hasExplicit && profile?.event_code) {
@@ -72,11 +76,16 @@ export default async function PisPage({ searchParams }: PisPageProps) {
     ? params.tier!.trim()
     : undefined;
 
+  const clusterSlug = profile?.cluster_slug?.trim() || undefined;
+  const clusterName = profile?.cluster_name?.trim() || undefined;
+  const testCluster = params.tests === "mine" ? clusterSlug : undefined;
+
   const current = {
     search: params.search,
     ia: params.ia,
     event: eventCode,
     tier,
+    tests: testCluster ? "mine" : undefined,
   };
 
   return (
@@ -87,7 +96,9 @@ export default async function PisPage({ searchParams }: PisPageProps) {
         eyebrow="Performance indicators"
         title="PI browser"
         description={
-          eventCode
+          testCluster
+            ? `Showing the performance indicators with a question on your ${clusterName ?? "cluster"} tests.`
+            : eventCode
             ? `Showing the performance indicators for ${eventCode}.`
             : "Search the master PI bank and see which practice tests and roleplay events use each indicator."
         }
@@ -96,14 +107,16 @@ export default async function PisPage({ searchParams }: PisPageProps) {
         <PiFilters
           instructionalAreas={filterOptions.instructional_areas}
           current={current}
+          clusterName={clusterSlug ? (clusterName ?? "cluster") : undefined}
         />
-        <PiFilterPills current={current} />
+        <PiFilterPills current={current} clusterName={clusterName} />
         <Suspense key={queryString({ ...current, page })} fallback={<PiListSkeleton />}>
           <PiResults
             search={params.search?.trim() || undefined}
             iaCode={params.ia?.trim() || undefined}
             eventCode={eventCode}
             tier={tier}
+            testCluster={testCluster}
             page={page}
           />
         </Suspense>
@@ -117,12 +130,14 @@ async function PiResults({
   iaCode,
   eventCode,
   tier,
+  testCluster,
   page,
 }: {
   search?: string;
   iaCode?: string;
   eventCode?: string;
   tier?: string;
+  testCluster?: string;
   page: number;
 }) {
   const offset = (page - 1) * PAGE_SIZE;
@@ -131,11 +146,18 @@ async function PiResults({
     iaCode,
     eventCode,
     tier: tier ? Number(tier) : undefined,
+    testClusterSlug: testCluster,
     limit: PAGE_SIZE,
     offset,
   });
   const pis = result.items;
-  const pageQuery = { search, ia: iaCode, event: eventCode, tier };
+  const pageQuery = {
+    search,
+    ia: iaCode,
+    event: eventCode,
+    tier,
+    tests: testCluster ? "mine" : undefined,
+  };
 
   return (
     <>

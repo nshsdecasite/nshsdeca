@@ -5,6 +5,7 @@ import { SelectMenu } from "@/components/ui/select-menu";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 type PiFiltersProps = {
   instructionalAreas: { code: string; name: string }[];
@@ -13,7 +14,10 @@ type PiFiltersProps = {
     ia?: string;
     event?: string;
     tier?: string;
+    tests?: string;
   };
+  /** The member's cluster, when they have one. Enables the "my tests" filter. */
+  clusterName?: string;
 };
 
 function buildHref(
@@ -26,6 +30,7 @@ function buildHref(
   if (merged.ia) params.set("ia", merged.ia);
   if (merged.event) params.set("event", merged.event);
   if (merged.tier) params.set("tier", merged.tier);
+  if (merged.tests) params.set("tests", merged.tests);
   const query = params.toString();
   return query ? `/study/pis?${query}` : "/study/pis?all=1";
 }
@@ -33,9 +38,41 @@ function buildHref(
 export function PiFilters({
   instructionalAreas,
   current,
+  clusterName,
 }: PiFiltersProps) {
+  const testOptions = clusterName
+    ? [
+        { label: "All PIs", active: !current.tests, href: buildHref(current, { tests: undefined }) },
+        {
+          label: `On my ${clusterName} tests`,
+          active: current.tests === "mine",
+          // Drop the event filter so every PI with a question on those tests shows.
+          href: buildHref(current, { tests: "mine", event: undefined }),
+        },
+      ]
+    : [];
+
   return (
     <Card className="p-5">
+      {testOptions.length ? (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {testOptions.map((option) => (
+            <Link
+              key={option.label}
+              href={option.href}
+              aria-current={option.active ? "true" : undefined}
+              className={cn(
+                "rounded-full px-4 py-2 text-[13px] font-bold transition-[background-color,color] duration-150 active:scale-[0.96]",
+                option.active
+                  ? "bg-ever-dk text-white"
+                  : "bg-white text-ink shadow-card hover:bg-ever-lt",
+              )}
+            >
+              {option.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       <form action="/study/pis" method="get">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <div>
@@ -86,6 +123,7 @@ export function PiFilters({
         </div>
 
         {current.event ? <input type="hidden" name="event" value={current.event} /> : null}
+        {current.tests ? <input type="hidden" name="tests" value={current.tests} /> : null}
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button type="submit">Apply filters</Button>
@@ -100,10 +138,15 @@ export function PiFilters({
 
 export function PiFilterPills({
   current,
+  clusterName,
 }: {
   current: PiFiltersProps["current"];
+  clusterName?: string;
 }) {
   const pills = [
+    current.tests
+      ? { label: `On my ${clusterName ?? "cluster"} tests`, key: "tests" }
+      : null,
     current.event ? { label: `Event: ${current.event}`, key: "event" } : null,
     current.search ? { label: `Search: ${current.search}`, key: "search" } : null,
     current.ia ? { label: `IA: ${current.ia}`, key: "ia" } : null,

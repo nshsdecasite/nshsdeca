@@ -25,6 +25,7 @@ type PisPageProps = {
     event?: string;
     tier?: string;
     tests?: string;
+    sort?: string;
     all?: string;
     page?: string;
   }>;
@@ -38,6 +39,7 @@ function queryString(params: {
   event?: string;
   tier?: string;
   tests?: string;
+  sort?: string;
   page?: number;
 }) {
   return new URLSearchParams({
@@ -46,6 +48,7 @@ function queryString(params: {
     ...(params.event ? { event: params.event } : {}),
     ...(params.tier ? { tier: params.tier } : {}),
     ...(params.tests ? { tests: params.tests } : {}),
+    ...(params.sort ? { sort: params.sort } : {}),
     ...(params.page && params.page > 1 ? { page: String(params.page) } : {}),
   }).toString();
 }
@@ -79,6 +82,7 @@ export default async function PisPage({ searchParams }: PisPageProps) {
   const clusterSlug = profile?.cluster_slug?.trim() || undefined;
   const clusterName = profile?.cluster_name?.trim() || undefined;
   const testCluster = params.tests === "mine" ? clusterSlug : undefined;
+  const sort = params.sort === "questions" ? "questions" : undefined;
 
   const current = {
     search: params.search,
@@ -86,6 +90,7 @@ export default async function PisPage({ searchParams }: PisPageProps) {
     event: eventCode,
     tier,
     tests: testCluster ? "mine" : undefined,
+    sort,
   };
 
   return (
@@ -117,6 +122,7 @@ export default async function PisPage({ searchParams }: PisPageProps) {
             eventCode={eventCode}
             tier={tier}
             testCluster={testCluster}
+            sort={sort}
             page={page}
           />
         </Suspense>
@@ -131,6 +137,7 @@ async function PiResults({
   eventCode,
   tier,
   testCluster,
+  sort,
   page,
 }: {
   search?: string;
@@ -138,6 +145,7 @@ async function PiResults({
   eventCode?: string;
   tier?: string;
   testCluster?: string;
+  sort?: "questions";
   page: number;
 }) {
   const offset = (page - 1) * PAGE_SIZE;
@@ -147,6 +155,7 @@ async function PiResults({
     eventCode,
     tier: tier ? Number(tier) : undefined,
     testClusterSlug: testCluster,
+    sort,
     limit: PAGE_SIZE,
     offset,
   });
@@ -157,6 +166,7 @@ async function PiResults({
     event: eventCode,
     tier,
     tests: testCluster ? "mine" : undefined,
+    sort,
   };
 
   return (

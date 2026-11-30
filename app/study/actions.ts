@@ -39,6 +39,7 @@ function piListArgs(input: {
   eventCode: string;
   tier: number;
   testClusterSlug: string;
+  sort: string;
   limit: number;
   offset: number;
 }) {
@@ -50,6 +51,7 @@ function piListArgs(input: {
     p_tier: input.tier > 0 ? input.tier : null,
     // Only sent when used, so the browser still works before the migration that adds it.
     ...(input.testClusterSlug ? { p_test_cluster_slug: input.testClusterSlug } : {}),
+    ...(input.sort ? { p_sort: input.sort } : {}),
     p_limit: input.limit,
     p_offset: input.offset,
   };
@@ -63,13 +65,24 @@ const loadPerformanceIndicators = unstable_cache(
     eventCode: string,
     tier: number,
     testClusterSlug: string,
+    sort: string,
     limit: number,
     offset: number,
   ) => {
     const admin = createAdminClient();
     const { data, error } = await admin.rpc(
       "list_performance_indicators",
-      piListArgs({ search, iaCode, clusterSlug, eventCode, tier, testClusterSlug, limit, offset }),
+      piListArgs({
+        search,
+        iaCode,
+        clusterSlug,
+        eventCode,
+        tier,
+        testClusterSlug,
+        sort,
+        limit,
+        offset,
+      }),
     );
     if (error) throw new Error(error.message);
     return mapPiPage(data as Record<string, unknown>[] | null);
@@ -85,6 +98,7 @@ export async function listPerformanceIndicators(input?: {
   eventCode?: string;
   tier?: number;
   testClusterSlug?: string;
+  sort?: "questions";
   limit?: number;
   offset?: number;
 }): Promise<{ items: PiSummary[]; total: number }> {
@@ -95,6 +109,7 @@ export async function listPerformanceIndicators(input?: {
   const eventCode = optionalText(input?.eventCode) ?? "";
   const tier = input?.tier && [1, 2, 3].includes(input.tier) ? input.tier : 0;
   const testClusterSlug = optionalText(input?.testClusterSlug) ?? "";
+  const sort = input?.sort === "questions" ? "questions" : "";
   const limit = input?.limit ?? 48;
   const offset = input?.offset ?? 0;
 
@@ -106,6 +121,7 @@ export async function listPerformanceIndicators(input?: {
       eventCode,
       tier,
       testClusterSlug,
+      sort,
       limit,
       offset,
     );
@@ -113,7 +129,17 @@ export async function listPerformanceIndicators(input?: {
     const supabase = await getSupabase();
     const { data, error } = await supabase.rpc(
       "list_performance_indicators",
-      piListArgs({ search, iaCode, clusterSlug, eventCode, tier, testClusterSlug, limit, offset }),
+      piListArgs({
+        search,
+        iaCode,
+        clusterSlug,
+        eventCode,
+        tier,
+        testClusterSlug,
+        sort,
+        limit,
+        offset,
+      }),
     );
     if (error) throw new Error(error.message);
     return mapPiPage(data as Record<string, unknown>[] | null);

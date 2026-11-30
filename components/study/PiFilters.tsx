@@ -15,6 +15,7 @@ type PiFiltersProps = {
     event?: string;
     tier?: string;
     tests?: string;
+    sort?: string;
   };
   /** The member's cluster, when they have one. Enables the "my tests" filter. */
   clusterName?: string;
@@ -31,6 +32,7 @@ function buildHref(
   if (merged.event) params.set("event", merged.event);
   if (merged.tier) params.set("tier", merged.tier);
   if (merged.tests) params.set("tests", merged.tests);
+  if (merged.sort) params.set("sort", merged.sort);
   const query = params.toString();
   return query ? `/study/pis?${query}` : "/study/pis?all=1";
 }
@@ -120,6 +122,21 @@ export function PiFilters({
               ]}
             />
           </div>
+
+          <div>
+            <Label htmlFor="pi-sort">Sort</Label>
+            <SelectMenu
+              id="pi-sort"
+              name="sort"
+              defaultValue={current.sort ?? ""}
+              className="mt-2"
+              searchable={false}
+              options={[
+                { value: "", label: "PI code (A–Z)" },
+                { value: "questions", label: "Most questions" },
+              ]}
+            />
+          </div>
         </div>
 
         {current.event ? <input type="hidden" name="event" value={current.event} /> : null}
@@ -151,6 +168,7 @@ export function PiFilterPills({
     current.search ? { label: `Search: ${current.search}`, key: "search" } : null,
     current.ia ? { label: `IA: ${current.ia}`, key: "ia" } : null,
     current.tier ? { label: `Tier ${current.tier}`, key: "tier" } : null,
+    current.sort === "questions" ? { label: "Most questions first", key: "sort" } : null,
   ].filter(Boolean) as { label: string; key: keyof PiFiltersProps["current"] }[];
 
   if (pills.length === 0) return null;

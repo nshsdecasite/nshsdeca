@@ -5,6 +5,7 @@ import { requireAuth } from "@/lib/auth/roles";
 import type {
   PiDetail,
   PiFilterOptions,
+  PiQuestionDetail,
   PiSummary,
 } from "@/lib/study/pi-types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -165,6 +166,18 @@ export async function getPerformanceIndicator(
     questions: (detail.questions as PiDetail["questions"]) ?? [],
     roleplay_contexts: (detail.roleplay_contexts as PiDetail["roleplay_contexts"]) ?? [],
   };
+}
+
+export async function getPiQuestion(id: string): Promise<PiQuestionDetail | null> {
+  await requireAuth();
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.rpc("get_pi_question", {
+    p_question_id: id,
+  });
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const detail = data as PiQuestionDetail;
+  return { ...detail, choices: detail.choices ?? [] };
 }
 
 const getCachedPiFilterOptions = unstable_cache(

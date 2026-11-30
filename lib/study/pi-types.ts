@@ -19,6 +19,25 @@ export type PiQuestionLink = {
   display_order: number | null;
 };
 
+export type PiQuestionDetail = {
+  id: string;
+  question_text: string;
+  rationale: string | null;
+  pi_id: string | null;
+  pi_code: string | null;
+  indicator_text: string | null;
+  exam_code: string | null;
+  exam_year: number | null;
+  cluster_name: string | null;
+  display_order: number | null;
+  choices: {
+    id: string;
+    label: string | null;
+    text: string;
+    is_correct: boolean;
+  }[];
+};
+
 export type PiRoleplayContext = {
   event_code: string;
   event_name: string;

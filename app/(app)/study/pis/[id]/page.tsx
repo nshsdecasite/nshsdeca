@@ -110,10 +110,11 @@ export default async function PiDetailPage({ params }: PiDetailPageProps) {
               </p>
               <ul className="mt-5 space-y-4">
                 {pi.questions.map((question) => (
-                  <li
-                    key={question.id}
-                    className="rounded-2xl border border-border/60 bg-muted px-4 py-4"
-                  >
+                  <li key={question.id}>
+                    <Link
+                      href={`/study/pis/${pi.id}/questions/${question.id}`}
+                      className="block rounded-2xl border border-border/60 bg-muted px-4 py-4 transition-[border-color,background-color,transform] duration-150 hover:border-primary/30 hover:bg-primary/10 active:scale-[0.98]"
+                    >
                     <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       {question.exam_code ? (
                         <span className="rounded-full bg-card px-2.5 py-1 font-semibold text-primary shadow-border">
@@ -131,6 +132,10 @@ export default async function PiDetailPage({ params }: PiDetailPageProps) {
                     <p className="text-sm leading-relaxed text-foreground">
                       {question.question_text}
                     </p>
+                    <p className="mt-2 text-xs font-medium text-primary">
+                      See choices and answer →
+                    </p>
+                    </Link>
                   </li>
                 ))}
               </ul>

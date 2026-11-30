@@ -55,6 +55,8 @@ export type PiDetail = {
   cluster_slug: string | null;
   cluster_name: string | null;
   question_count: number;
+  /** Questions on the requested cluster's exams; null when no cluster was asked for. */
+  cluster_question_count: number | null;
   roleplay_count: number;
   questions: PiQuestionLink[];
   roleplay_contexts: PiRoleplayContext[];

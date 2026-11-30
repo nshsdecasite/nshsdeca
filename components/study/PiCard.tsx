@@ -5,11 +5,16 @@ import { Card } from "@/components/ui/card";
 
 type PiCardProps = {
   pi: PiSummary;
+  /** Open the PI already filtered to the member's cluster tests. */
+  onlyMyTests?: boolean;
 };
 
-export function PiCard({ pi }: PiCardProps) {
+export function PiCard({ pi, onlyMyTests }: PiCardProps) {
   return (
-    <Link href={`/study/pis/${pi.id}`} className="group block h-full active:scale-[0.96]">
+    <Link
+      href={`/study/pis/${pi.id}${onlyMyTests ? "?tests=mine" : ""}`}
+      className="group block h-full active:scale-[0.96]"
+    >
       <Card className="flex h-full flex-col p-5 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-border-hover">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Badge>{pi.pi_code}</Badge>

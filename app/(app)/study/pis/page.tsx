@@ -184,7 +184,7 @@ async function PiResults({
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {pis.map((pi) => (
             <li key={pi.id}>
-              <PiCard pi={pi} />
+              <PiCard pi={pi} onlyMyTests={Boolean(testCluster)} />
             </li>
           ))}
         </ul>

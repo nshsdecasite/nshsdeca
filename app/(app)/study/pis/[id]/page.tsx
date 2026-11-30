@@ -5,6 +5,8 @@ import { getPerformanceIndicator } from "@/app/study/actions";
 import { SocialPage, SocialPanel } from "@/components/layout/social-ui";
 import { PageHeader } from "@/components/page-header";
 import { requireAuth } from "@/lib/auth/roles";
+import { loadMyProfile } from "@/lib/data/request-cache";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Performance indicator",
@@ -12,21 +14,29 @@ export const metadata: Metadata = {
 
 type PiDetailPageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tests?: string }>;
 };
 
-export default async function PiDetailPage({ params }: PiDetailPageProps) {
+export default async function PiDetailPage({ params, searchParams }: PiDetailPageProps) {
   const { id } = await params;
   await requireAuth(`/study/pis/${id}`);
-  const pi = await getPerformanceIndicator(id);
+  const [query, profile] = await Promise.all([searchParams, loadMyProfile()]);
+  const clusterSlug = profile?.cluster_slug?.trim() || undefined;
+  const clusterName = profile?.cluster_name?.trim() || "cluster";
+  const onlyMine = query.tests === "mine" && Boolean(clusterSlug);
+  const pi = await getPerformanceIndicator(id, onlyMine ? clusterSlug : undefined);
 
   if (!pi) {
     notFound();
   }
 
+  const shownCount = onlyMine ? (pi.cluster_question_count ?? 0) : pi.question_count;
+  const testsQuery = onlyMine ? "?tests=mine" : "";
+
   return (
     <SocialPage>
       <PageHeader
-        backHref="/study/pis"
+        backHref={onlyMine ? "/study/pis?tests=mine" : "/study/pis"}
         backLabel="PI browser"
         eyebrow={pi.pi_code}
         title={pi.indicator_text}
@@ -96,23 +106,56 @@ export default async function PiDetailPage({ params }: PiDetailPageProps) {
         </SocialPanel>
 
         <SocialPanel className="p-6 sm:p-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Test questions tagged with this PI
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">
+              Test questions tagged with this PI
+            </h2>
+            {clusterSlug ? (
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "All questions", href: `/study/pis/${pi.id}`, active: !onlyMine },
+                  {
+                    label: `Only my ${clusterName} tests`,
+                    href: `/study/pis/${pi.id}?tests=mine`,
+                    active: onlyMine,
+                  },
+                ].map((option) => (
+                  <Link
+                    key={option.label}
+                    href={option.href}
+                    aria-current={option.active ? "true" : undefined}
+                    className={cn(
+                      "rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color] duration-150 active:scale-[0.96]",
+                      option.active
+                        ? "bg-ever-dk text-white"
+                        : "bg-white text-ink shadow-card hover:bg-ever-lt",
+                    )}
+                  >
+                    {option.label}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
           {pi.questions.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">
-              No exam questions are tagged with this PI yet.
+              {onlyMine
+                ? `None of this PI's questions are on your ${clusterName} tests.`
+                : "No exam questions are tagged with this PI yet."}
             </p>
           ) : (
             <>
               <p className="mt-2 text-sm text-muted-foreground">
-                Showing up to 30 linked questions from released cluster exams.
+                {shownCount > pi.questions.length
+                  ? `Showing the newest ${pi.questions.length} of ${shownCount} questions`
+                  : `${shownCount} question${shownCount === 1 ? "" : "s"}`}
+                {onlyMine ? ` on your ${clusterName} tests.` : " from released cluster exams."}
               </p>
               <ul className="mt-5 space-y-4">
                 {pi.questions.map((question) => (
                   <li key={question.id}>
                     <Link
-                      href={`/study/pis/${pi.id}/questions/${question.id}`}
+                      href={`/study/pis/${pi.id}/questions/${question.id}${testsQuery}`}
                       className="block rounded-2xl border border-border/60 bg-muted px-4 py-4 transition-[border-color,background-color,transform] duration-150 hover:border-primary/30 hover:bg-primary/10 active:scale-[0.98]"
                     >
                     <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

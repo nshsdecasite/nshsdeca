@@ -12,12 +12,13 @@ export const metadata: Metadata = {
 
 type PiQuestionPageProps = {
   params: Promise<{ id: string; questionId: string }>;
+  searchParams: Promise<{ tests?: string }>;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function PiQuestionPage({ params }: PiQuestionPageProps) {
-  const { id, questionId } = await params;
+export default async function PiQuestionPage({ params, searchParams }: PiQuestionPageProps) {
+  const [{ id, questionId }, query] = await Promise.all([params, searchParams]);
   await requireAuth(`/study/pis/${id}/questions/${questionId}`);
   if (!UUID.test(questionId)) notFound();
 
@@ -36,7 +37,7 @@ export default async function PiQuestionPage({ params }: PiQuestionPageProps) {
   return (
     <SocialPage>
       <PageHeader
-        backHref={`/study/pis/${id}`}
+        backHref={`/study/pis/${id}${query.tests === "mine" ? "?tests=mine" : ""}`}
         backLabel={question.pi_code ?? "Performance indicator"}
         eyebrow={source || "Test question"}
         title={question.pi_code ? `${question.pi_code} question` : "Test question"}

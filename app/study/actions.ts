@@ -149,11 +149,13 @@ export async function listPerformanceIndicators(input?: {
 
 export async function getPerformanceIndicator(
   id: string,
+  clusterSlug?: string,
 ): Promise<PiDetail | null> {
   await requireAuth();
   const supabase = await getSupabase();
   const { data, error } = await supabase.rpc("get_performance_indicator", {
     p_id: id,
+    ...(clusterSlug ? { p_cluster_slug: clusterSlug } : {}),
   });
   if (error) throw new Error(error.message);
   if (!data) return null;
@@ -162,6 +164,8 @@ export async function getPerformanceIndicator(
   return {
     ...(detail as PiDetail),
     question_count: Number(detail.question_count ?? 0),
+    cluster_question_count:
+      detail.cluster_question_count == null ? null : Number(detail.cluster_question_count),
     roleplay_count: Number(detail.roleplay_count ?? 0),
     questions: (detail.questions as PiDetail["questions"]) ?? [],
     roleplay_contexts: (detail.roleplay_contexts as PiDetail["roleplay_contexts"]) ?? [],

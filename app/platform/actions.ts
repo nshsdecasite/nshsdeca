@@ -179,9 +179,11 @@ export async function startCustomTest(input: {
   iaCode?: string;
   piId?: string;
   timed?: boolean;
-}) {
+}): Promise<{ error: string } | void> {
+  // Return errors instead of throwing: production builds replace thrown
+  // server action messages with a generic one the member can't act on.
   await requireAuth();
-  if (await isAssignedExamLocked()) throw new Error(ASSIGNED_EXAM_LOCK_MESSAGE);
+  if (await isAssignedExamLocked()) return { error: ASSIGNED_EXAM_LOCK_MESSAGE };
   const supabase = await getSupabase();
   const { data, error } = await supabase.rpc("create_custom_test_session", {
     p_question_count: input.questionCount,
@@ -189,14 +191,20 @@ export async function startCustomTest(input: {
     p_ia_code: input.iaCode ?? null,
     p_pi_id: input.piId ?? null,
   });
-  if (error) throw new Error(error.message);
+  if (error) return { error: error.message };
   const session = data as { id: string; total_questions?: number };
-  await applySessionTiming(
-    supabase,
-    session.id,
-    Boolean(input.timed),
-    customTestSeconds(session.total_questions ?? input.questionCount),
-  );
+  try {
+    await applySessionTiming(
+      supabase,
+      session.id,
+      Boolean(input.timed),
+      customTestSeconds(session.total_questions ?? input.questionCount),
+    );
+  } catch (timingError) {
+    return {
+      error: timingError instanceof Error ? timingError.message : "Could not set the timer",
+    };
+  }
   redirect(`/tests/${session.id}`);
 }
 

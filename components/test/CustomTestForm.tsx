@@ -56,13 +56,14 @@ export function CustomTestForm({ clusters, instructionalAreas }: CustomTestFormP
           const formData = new FormData(event.currentTarget);
           startTransition(async () => {
             try {
-              await startCustomTest({
+              const result = await startCustomTest({
                 questionCount: Number(formData.get("questionCount")),
                 clusterSlug: String(formData.get("cluster") ?? "") || undefined,
                 iaCode: String(formData.get("ia") ?? "") || undefined,
                 piId: String(formData.get("piId") ?? "") || undefined,
                 timed: formData.get("timed") === "on",
               });
+              if (result?.error) setError(result.error);
             } catch (startError) {
               setError(
                 startError instanceof Error

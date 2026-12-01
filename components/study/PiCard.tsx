@@ -29,7 +29,9 @@ export function PiCard({ pi, onlyMyTests }: PiCardProps) {
 
         <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted-foreground">
           <span className="tabular-nums">
-            {pi.question_count} test question{pi.question_count === 1 ? "" : "s"}
+            {pi.question_count} {onlyMyTests ? "question" : "test question"}
+            {pi.question_count === 1 ? "" : "s"}
+            {onlyMyTests ? " on your tests" : ""}
           </span>
           <span className="tabular-nums">
             {pi.roleplay_count} roleplay event{pi.roleplay_count === 1 ? "" : "s"}

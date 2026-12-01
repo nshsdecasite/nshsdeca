@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { startPiTargetedTest } from "@/app/platform/actions";
 import { TimedModeField } from "@/components/test/TimedModeField";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function PiTargetedLauncher({ weakPiCount }: PiTargetedLauncherProps) {
                 formData.get("timed") === "on",
               );
             } catch (startError) {
+              if (isRedirectError(startError)) throw startError;
               setError(
                 startError instanceof Error
                   ? startError.message

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { startCustomTest } from "@/app/platform/actions";
 import { searchPisForTest } from "@/app/study/actions";
 import { TimedModeField } from "@/components/test/TimedModeField";
@@ -65,6 +66,7 @@ export function CustomTestForm({ clusters, instructionalAreas }: CustomTestFormP
               });
               if (result?.error) setError(result.error);
             } catch (startError) {
+              if (isRedirectError(startError)) throw startError;
               setError(
                 startError instanceof Error
                   ? startError.message

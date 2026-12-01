@@ -208,20 +208,30 @@ export async function startCustomTest(input: {
   redirect(`/tests/${session.id}`);
 }
 
-export async function startPiTargetedTest(questionCount = 15, timed = false) {
+export async function startPiTargetedTest(
+  questionCount = 15,
+  timed = false,
+): Promise<{ error: string } | void> {
+  // Return errors instead of throwing, like startCustomTest, so members see the real message.
   await requireAuth();
-  if (await isAssignedExamLocked()) throw new Error(ASSIGNED_EXAM_LOCK_MESSAGE);
+  if (await isAssignedExamLocked()) return { error: ASSIGNED_EXAM_LOCK_MESSAGE };
   const supabase = await getSupabase();
   const { data, error } = await supabase.rpc("create_pi_targeted_test_session", {
     p_question_count: questionCount,
   });
-  if (error) throw new Error(error.message);
+  if (error) return { error: error.message };
   const session = data as { id: string; total_questions?: number };
-  await applySessionTiming(
-    supabase,
-    session.id,
-    timed,
-    customTestSeconds(session.total_questions ?? questionCount),
-  );
+  try {
+    await applySessionTiming(
+      supabase,
+      session.id,
+      timed,
+      customTestSeconds(session.total_questions ?? questionCount),
+    );
+  } catch (timingError) {
+    return {
+      error: timingError instanceof Error ? timingError.message : "Could not set the timer",
+    };
+  }
   redirect(`/tests/${session.id}`);
 }

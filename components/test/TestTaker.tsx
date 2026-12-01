@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { completeTest, recordTabEvent, saveAnswers } from "@/app/test/actions";
 import { DecaButton } from "@/components/deca/button";
 import { TestCalculator } from "@/components/test/calculator";
@@ -284,6 +285,9 @@ export function TestTaker({ session }: TestTakerProps) {
         await enqueueFlush();
         await completeTest(session.id);
       } catch (completeError) {
+        // completeTest redirects to the results page; let Next handle that instead of
+        // showing "NEXT_REDIRECT" as an error.
+        if (isRedirectError(completeError)) throw completeError;
         submittingRef.current = false;
         setError(
           completeError instanceof Error ? completeError.message : "Could not submit test",

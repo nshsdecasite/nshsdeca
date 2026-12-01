@@ -34,10 +34,11 @@ export function PiTargetedLauncher({ weakPiCount }: PiTargetedLauncherProps) {
           const formData = new FormData(event.currentTarget);
           startTransition(async () => {
             try {
-              await startPiTargetedTest(
+              const result = await startPiTargetedTest(
                 Number(formData.get("questionCount") ?? 15),
                 formData.get("timed") === "on",
               );
+              if (result?.error) setError(result.error);
             } catch (startError) {
               if (isRedirectError(startError)) throw startError;
               setError(
